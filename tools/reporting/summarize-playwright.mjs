@@ -2,8 +2,8 @@ import { readFile, appendFile } from 'node:fs/promises'
 
 const resultPath = process.argv[2] ?? 'artifacts/playwright-results.json'
 const outputPath = process.env.GITHUB_STEP_SUMMARY
-const artifactUrl = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
-  ? `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts`
+const runUrl = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
+  ? `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : null
 
 function escapeCell(value) {
@@ -29,7 +29,7 @@ function collectSuites(suites, rows) {
         const title = [suite.title, spec.title].filter(Boolean).join(' › ')
         const location = spec.file ? `${spec.file}:${spec.line ?? ''}` : ''
         const hasScreenshot = latest?.attachments?.some(attachment => attachment.name === 'expected-result-screenshot')
-        const evidence = hasScreenshot && artifactUrl ? `[📸 Screenshot](${artifactUrl})` : hasScreenshot ? '📸 Captured in report' : '—'
+        const evidence = hasScreenshot && runUrl ? `[📸 Screenshot artifact](${runUrl})` : hasScreenshot ? '📸 Captured in report artifact' : '—'
         rows.push(`| ${escapeCell(statusLabel(status))} | ${escapeCell(title)} | ${escapeCell(location)} | ${duration} | ${evidence} |`)
       }
     }
@@ -60,7 +60,7 @@ const lines = [
   '|---|---|---|---:|---|',
   ...(rows.length ? rows : ['| — | No individual test results found | — | — | — |']),
   '',
-  artifactUrl ? `Screenshots and the HTML report are available in the [Playwright artifacts](${artifactUrl}).` : 'Screenshots are attached to the downloadable Playwright HTML report artifact.',
+  runUrl ? `Download the screenshots and HTML report from the **Artifacts** section of the [workflow run](${runUrl}).` : 'Screenshots are attached to the downloadable Playwright HTML report artifact.',
   '',
 ]
 const output = `${lines.join('\n')}\n`
