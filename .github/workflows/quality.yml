@@ -184,4 +184,5 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
       - name: Add published report link to the job summary
-        run: echo "Playwright report with screenshots: [Open the published report](${{ steps.deployment.outputs.page_url }})" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Playwright report with screenshots: [Open the published report](${{ steps.deployment.outputs.page_url }})" >> "$GITHUB_STEP_SUMMARY"
