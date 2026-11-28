@@ -31,7 +31,7 @@ async function query(statement, bind) {
   const pool = await getPool()
   const request = pool.request()
   bind?.(request)
-  const result = await request.query(statement) // nosemgrep: javascript.lang.security.audit.sqli.node-mssql-sqli -- SQL literals are fixed at call sites; values are bound with request.input.
+  const result = await request.query(statement) // nosemgrep: javascript.lang.security.audit.sqli.node-mssql-sqli.node-mssql-sqli -- SQL literals are fixed at call sites; values are bound with request.input.
   return result.recordset
 }
 
