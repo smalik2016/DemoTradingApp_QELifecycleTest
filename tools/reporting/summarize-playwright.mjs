@@ -7,6 +7,14 @@ function escapeCell(value) {
   return String(value ?? '').replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ')
 }
 
+function statusLabel(status) {
+  if (status === 'passed') return '✅ Passed'
+  if (status === 'failed') return '❌ Failed'
+  if (status === 'skipped') return '⚪ Skipped'
+  if (status === 'flaky') return '🟡 Flaky'
+  return status
+}
+
 function collectSuites(suites, rows) {
   for (const suite of suites ?? []) {
     for (const spec of suite.specs ?? []) {
@@ -17,7 +25,7 @@ function collectSuites(suites, rows) {
         const duration = latest?.duration == null ? '' : `${(latest.duration / 1000).toFixed(2)}s`
         const title = [suite.title, spec.title].filter(Boolean).join(' › ')
         const location = spec.file ? `${spec.file}:${spec.line ?? ''}` : ''
-        rows.push(`| ${escapeCell(status)} | ${escapeCell(title)} | ${escapeCell(location)} | ${duration} |`)
+        rows.push(`| ${escapeCell(statusLabel(status))} | ${escapeCell(title)} | ${escapeCell(location)} | ${duration} |`)
       }
     }
     collectSuites(suite.suites, rows)
@@ -41,7 +49,7 @@ collectSuites(report.suites, rows)
 const lines = [
   '## Playwright test results',
   '',
-  `**Totals:** ${stats.expected ?? 0} passed, ${stats.unexpected ?? 0} failed, ${stats.flaky ?? 0} flaky, ${stats.skipped ?? 0} skipped.`,
+  `**Totals:** ✅ ${stats.expected ?? 0} passed, ❌ ${stats.unexpected ?? 0} failed, 🟡 ${stats.flaky ?? 0} flaky, ⚪ ${stats.skipped ?? 0} skipped.`,
   '',
   '| Result | Test | Location | Duration |',
   '|---|---|---|---:|',

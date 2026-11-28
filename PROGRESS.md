@@ -18,6 +18,7 @@ Updated: 2026-11-28
 - Added and verified a Development-only application log MCP call in the MCP smoke test.
 - Replaced the selected private GitHub repository's `main` contents with this local implementation using a lease pinned to the inspected remote commit. GitHub Actions passed for unit tests, frontend build, and Docker-backed E2E tests.
 - Enhanced CI to add individual .NET and Playwright test outcomes to each job summary and publish downloadable TRX and Playwright HTML/diagnostic artifacts.
+- CI job summaries distinguish individual outcomes with green pass checks, red failure marks, and separate skipped/flaky indicators.
 
 ## Current phase
 
