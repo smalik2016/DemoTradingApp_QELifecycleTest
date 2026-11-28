@@ -71,11 +71,11 @@ try
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<TradingDbContext>();
     await db.Database.EnsureCreatedAsync();
-    app.Logger.LogInformation("Demo trading database initialized. Simulation mode only.");
+    ApplicationLog.DatabaseInitialized(app.Logger);
 }
 catch (Exception exception)
 {
-    app.Logger.LogError(exception, "Database initialization failed");
+    ApplicationLog.DatabaseInitializationFailed(app.Logger, exception);
     throw;
 }
 

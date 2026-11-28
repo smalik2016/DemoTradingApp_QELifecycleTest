@@ -13,8 +13,9 @@ public sealed class TradingDbContext(DbContextOptions<TradingDbContext> options)
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
-    protected override void OnModelCreating(ModelBuilder model)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var model = modelBuilder;
         model.Entity<Account>().HasKey(x => x.Id);
         model.Entity<Instrument>().HasKey(x => x.Symbol);
         model.Entity<TradingLimit>().HasKey(x => x.AccountId);

@@ -31,7 +31,7 @@ public sealed class DiagnosticLogProvider(DiagnosticLogBuffer buffer) : ILoggerP
     private IExternalScopeProvider scopeProvider = new LoggerExternalScopeProvider();
 
     public ILogger CreateLogger(string categoryName) => new BufferLogger(categoryName, buffer, () => scopeProvider);
-    public void SetScopeProvider(IExternalScopeProvider provider) => scopeProvider = provider;
+    public void SetScopeProvider(IExternalScopeProvider scopeProvider) => this.scopeProvider = scopeProvider;
     public void Dispose() { }
 
     private sealed class BufferLogger(string category, DiagnosticLogBuffer target, Func<IExternalScopeProvider> getScopes) : ILogger

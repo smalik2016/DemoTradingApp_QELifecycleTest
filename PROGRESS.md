@@ -19,6 +19,8 @@ Updated: 2026-11-28
 - Replaced the selected private GitHub repository's `main` contents with this local implementation using a lease pinned to the inspected remote commit. GitHub Actions passed for unit tests, frontend build, and Docker-backed E2E tests.
 - Enhanced CI to add individual .NET and Playwright test outcomes to each job summary and publish downloadable TRX and Playwright HTML/diagnostic artifacts.
 - CI job summaries distinguish individual outcomes with green pass checks, red failure marks, and separate skipped/flaky indicators.
+- Added ESLint with recommended TypeScript and React Hooks rules, .NET 10 recommended analyzers as errors, and a pinned Semgrep Community Edition CI scan.
+- Fixed the initial React effect finding; ESLint, TypeScript, frontend production build, and the 19 .NET unit tests pass locally. The frontend npm audit reports no vulnerabilities.
 
 ## Current phase
 
@@ -30,7 +32,6 @@ Updated: 2026-11-28
 - Verify the Copilot custom agent/MCP configuration in the user's installed Copilot client.
 - Validate Terraform after the CLI is available; add remote state values and Azure identity only for a later approved deployment.
 - Review business assumptions, especially demo limits, instrument set, authentication, and audit retention before extending the POC.
-- Configure local Git remote tracking for `main` so future pushes use the selected repository.
 
 ## Decisions
 
@@ -68,6 +69,7 @@ Updated: 2026-11-28
 - MCP tool discovery and live structured-log reading passed for all seven read-only investigation tools.
 - Docker Compose configuration check passed with Docker user-config access.
 - GitHub Actions passed on the pushed commit, including .NET unit tests, frontend production build, and Compose-backed Playwright tests.
+- The local Semgrep scan resolves its rules but is slow on the Windows/OneDrive mount; full scan verification is pending the scoped CI run on the Linux runner.
 - CI reporting validation passed: the .NET summary contains all 19 test rows, the Playwright summary script was checked against generated JSON, and the successful GitHub Actions run uploaded both report artifacts.
 - Dependency audit reported no vulnerable frontend/tool packages or audited .NET packages.
 - Terraform formatting/validation has not run because the CLI is unavailable. Azure workflow does not run unless manually dispatched with `confirm_apply=true`; nothing has been applied.

@@ -39,6 +39,7 @@ jobs:
       - name: Frontend production build
         run: |
           npm ci --prefix src/frontend
+          npm run lint --prefix src/frontend
           npm run build --prefix src/frontend
 
   local-stack-e2e:
@@ -86,3 +87,21 @@ jobs:
             artifacts/playwright-results.json
           if-no-files-found: warn
           retention-days: 14
+
+  semgrep:
+    name: Semgrep static analysis
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.187.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan with Semgrep Community Edition
+        run: >-
+          semgrep scan --config auto --error
+          --exclude '**/node_modules/**'
+          --exclude '**/bin/**'
+          --exclude '**/obj/**'
+          --exclude '**/dist/**'
+          --exclude '**/playwright-report/**'
+          --exclude '**/test-results/**'
+          src tests tools infra/terraform .github

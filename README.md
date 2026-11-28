@@ -14,9 +14,11 @@ The ports bind to loopback. The SQL Server data lives in a named Docker volume. 
 ## Validation commands
 
 - `dotnet test tests/Trading.Tests/Trading.Tests.csproj`
-- `npm ci --prefix src/frontend` then `npm run build --prefix src/frontend`
+- `npm ci --prefix src/frontend`, then `npm run lint --prefix src/frontend` and `npm run build --prefix src/frontend`
 - `npm ci --prefix tests/e2e`, then `npm exec --prefix tests/e2e -- playwright install chromium` and `npm test --prefix tests/e2e` while the local stack is running.
 - `npm ci --prefix tools/investigation-mcp`, then `npm run mcp:check --prefix tools/investigation-mcp`.
+
+The .NET projects use the .NET 10 recommended analyzers and enforce analyzer warnings as errors through `Directory.Build.props`. GitHub Actions runs Semgrep Community Edition against application, test, tool, Terraform, and workflow source, and ESLint against the React/TypeScript frontend.
 
 The read-only SQL login setup script is [setup-read-only-login.ps1](tools/database/setup-read-only-login.ps1). It creates a local SQL login and grants `SELECT` on the application tables; run it only after approving that permission grant. The MCP log reader is available in Development only.
 

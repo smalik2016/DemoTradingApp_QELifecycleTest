@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Trading.Api.Contracts;
 using Trading.Api.Data;
+using Trading.Api.Diagnostics;
 using Trading.Api.Domain;
 
 namespace Trading.Api.Services;
@@ -9,8 +10,12 @@ namespace Trading.Api.Services;
 public sealed record ServiceResult<T>(T? Value, string? Code = null, string? Error = null, int StatusCode = 200)
 {
     public bool Succeeded => Error is null;
-    public static ServiceResult<T> Ok(T value) => new(value);
-    public static ServiceResult<T> Fail(string code, string error, int status = 400) => new(default, code, error, status);
+}
+
+public static class ServiceResult
+{
+    public static ServiceResult<T> Ok<T>(T value) => new(value);
+    public static ServiceResult<T> Fail<T>(string code, string error, int status = 400) => new(default, code, error, status);
 }
 
 public sealed class TradingService(TradingDbContext db, ILogger<TradingService> logger)
@@ -38,14 +43,14 @@ public sealed class TradingService(TradingDbContext db, ILogger<TradingService> 
         AddAudit("order.created", "Accepted", "Order", order.Id.ToString(), correlationId,
             new { order.Symbol, order.Side, order.Quantity, order.LimitPrice });
         await db.SaveChangesAsync();
-        logger.LogInformation("Order {OrderId} accepted for {Symbol} {Side} {Quantity} at {LimitPrice}", order.Id, order.Symbol, order.Side, order.Quantity, order.LimitPrice);
-        return ServiceResult<TradingOrder>.Ok(order);
+        TradingLog.OrderAccepted(logger, order.Id, order.Symbol, order.Side, order.Quantity, order.LimitPrice);
+        return ServiceResult.Ok(order);
     }
 
     public async Task<ServiceResult<TradingOrder>> AmendOrder(Guid id, AmendOrderRequest request, string correlationId)
     {
         var order = await db.Orders.SingleOrDefaultAsync(x => x.Id == id && x.AccountId == DemoAccount);
-        if (order is null) return ServiceResult<TradingOrder>.Fail("not_found", "Order was not found.", 404);
+        if (order is null) return ServiceResult.Fail<TradingOrder>("not_found", "Order was not found.", 404);
         if (order.Status is not (OrderStatus.Open or OrderStatus.PartiallyFilled))
             return await Reject<TradingOrder>("order.amended", "Order", id.ToString(), "Only open or partially filled orders may be amended.", correlationId, 409);
         var instrument = await db.Instruments.SingleAsync(x => x.Symbol == order.Symbol);
@@ -59,35 +64,35 @@ public sealed class TradingService(TradingDbContext db, ILogger<TradingService> 
         order.UpdatedAt = DateTimeOffset.UtcNow;
         AddAudit("order.amended", "Accepted", "Order", id.ToString(), correlationId, new { before, after = new { order.Quantity, order.LimitPrice } });
         await db.SaveChangesAsync();
-        logger.LogInformation("Order {OrderId} amended", id);
-        return ServiceResult<TradingOrder>.Ok(order);
+        TradingLog.OrderAmended(logger, id);
+        return ServiceResult.Ok(order);
     }
 
     public async Task<ServiceResult<TradingOrder>> CancelOrder(Guid id, string correlationId)
     {
         var order = await db.Orders.SingleOrDefaultAsync(x => x.Id == id && x.AccountId == DemoAccount);
-        if (order is null) return ServiceResult<TradingOrder>.Fail("not_found", "Order was not found.", 404);
+        if (order is null) return ServiceResult.Fail<TradingOrder>("not_found", "Order was not found.", 404);
         if (order.Status is not (OrderStatus.Open or OrderStatus.PartiallyFilled))
             return await Reject<TradingOrder>("order.cancelled", "Order", id.ToString(), "Only open or partially filled orders may be cancelled.", correlationId, 409);
         order.Status = OrderStatus.Cancelled;
         order.UpdatedAt = DateTimeOffset.UtcNow;
         AddAudit("order.cancelled", "Accepted", "Order", id.ToString(), correlationId, new { order.FilledQuantity, order.RemainingQuantity });
         await db.SaveChangesAsync();
-        logger.LogInformation("Order {OrderId} cancelled with {RemainingQuantity} remaining", id, order.RemainingQuantity);
-        return ServiceResult<TradingOrder>.Ok(order);
+        TradingLog.OrderCancelled(logger, id, order.RemainingQuantity);
+        return ServiceResult.Ok(order);
     }
 
     public async Task<ServiceResult<TradeFill>> SimulateFill(Guid id, SimulateFillRequest request, string correlationId)
     {
         if (string.IsNullOrWhiteSpace(request.IdempotencyKey))
-            return ServiceResult<TradeFill>.Fail("idempotency_required", "An idempotency key is required.");
+            return ServiceResult.Fail<TradeFill>("idempotency_required", "An idempotency key is required.");
         var idempotencyKey = request.IdempotencyKey.Trim();
         var prior = await db.Fills.SingleOrDefaultAsync(x => x.IdempotencyKey == idempotencyKey);
         if (prior is not null)
-            return prior.OrderId == id ? ServiceResult<TradeFill>.Ok(prior) : ServiceResult<TradeFill>.Fail("idempotency_conflict", "Idempotency key was used for another order.", 409);
+            return prior.OrderId == id ? ServiceResult.Ok(prior) : ServiceResult.Fail<TradeFill>("idempotency_conflict", "Idempotency key was used for another order.", 409);
 
         var order = await db.Orders.SingleOrDefaultAsync(x => x.Id == id && x.AccountId == DemoAccount);
-        if (order is null) return ServiceResult<TradeFill>.Fail("not_found", "Order was not found.", 404);
+        if (order is null) return ServiceResult.Fail<TradeFill>("not_found", "Order was not found.", 404);
         if (order.Status is not (OrderStatus.Open or OrderStatus.PartiallyFilled))
             return await Reject<TradeFill>("order.fill", "Order", id.ToString(), "Only open or partially filled orders may be filled.", correlationId, 409);
         var price = request.Price ?? order.LimitPrice;
@@ -116,16 +121,16 @@ public sealed class TradingService(TradingDbContext db, ILogger<TradingService> 
         AddAudit("order.fill", "Accepted", "Order", id.ToString(), correlationId, new { fill.Id, fill.Quantity, fill.Price, order.Status, position.NetQuantity });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        logger.LogInformation("Simulated fill {FillId} for order {OrderId}: {Quantity} at {Price}; status {Status}", fill.Id, id, fill.Quantity, fill.Price, order.Status);
-        return ServiceResult<TradeFill>.Ok(fill);
+        TradingLog.SimulatedFill(logger, fill.Id, id, fill.Quantity, fill.Price, order.Status);
+        return ServiceResult.Ok(fill);
     }
 
     private async Task<ServiceResult<T>> Reject<T>(string action, string entityType, string entityId, string reason, string correlationId, int status = 400)
     {
         AddAudit(action, "Rejected", entityType, entityId, correlationId, new { reason });
         await db.SaveChangesAsync();
-        logger.LogWarning("Trading action {Action} rejected for {EntityType} {EntityId}: {Reason}", action, entityType, entityId, reason);
-        return ServiceResult<T>.Fail("business_rule_violation", reason, status);
+        TradingLog.ActionRejected(logger, action, entityType, entityId, reason);
+        return ServiceResult.Fail<T>("business_rule_violation", reason, status);
     }
 
     private void AddAudit(string action, string outcome, string entityType, string entityId, string correlationId, object details) =>

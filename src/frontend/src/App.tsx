@@ -37,7 +37,14 @@ export default function App() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not connect to the API') }
   }, [])
 
-  useEffect(() => { void refresh(); const timer = window.setInterval(() => void refresh(), 5000); return () => window.clearInterval(timer) }, [refresh])
+  useEffect(() => {
+    const initialRefresh = window.setTimeout(() => void refresh(), 0)
+    const timer = window.setInterval(() => void refresh(), 5000)
+    return () => {
+      window.clearTimeout(initialRefresh)
+      window.clearInterval(timer)
+    }
+  }, [refresh])
 
   async function perform(action: () => Promise<unknown>) {
     setBusy(true); setError('')
