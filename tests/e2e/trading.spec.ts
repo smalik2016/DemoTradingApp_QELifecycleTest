@@ -1,9 +1,18 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
 
 const api = 'http://localhost:8080'
 
-test('trader submits an order and cancels it from the dashboard', async ({ page }) => {
+async function captureExpectedResult(page: Page, testInfo: TestInfo) {
+  const screenshotPath = testInfo.outputPath('expected-result.png')
+  await mkdir(dirname(screenshotPath), { recursive: true })
+  await page.screenshot({ path: screenshotPath, fullPage: true })
+  await testInfo.attach('expected-result-screenshot', { path: screenshotPath, contentType: 'image/png' })
+}
+
+test('trader submits an order and cancels it from the dashboard', async ({ page }, testInfo) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Trading desk' })).toBeVisible()
   await expect(page.getByText('SIMULATION MODE')).toBeVisible()
@@ -17,9 +26,10 @@ test('trader submits an order and cancels it from the dashboard', async ({ page 
 
   await row.getByRole('button', { name: 'Cancel' }).click()
   await expect(row).toContainText('Cancelled')
+  await captureExpectedResult(page, testInfo)
 })
 
-test('partial fills are idempotent and reconcile to positions and audit', async ({ request }) => {
+test('partial fills are idempotent and reconcile to positions and audit', async ({ request, page }, testInfo) => {
   const beforeResponse = await request.get(`${api}/api/v1/positions`)
   expect(beforeResponse.ok()).toBeTruthy()
   const before = (await beforeResponse.json() as Array<{ symbol: string; netQuantity: number }>)
@@ -49,9 +59,15 @@ test('partial fills are idempotent and reconcile to positions and audit', async 
   expect(positions.find(position => position.symbol === 'DEMO')?.netQuantity).toBe(before + 10)
   const audit = await (await request.get(`${api}/api/v1/audit?take=100`)).json() as Array<{ entityId: string; action: string }>
   expect(audit.some(event => event.entityId === order.id && event.action === 'order.fill')).toBeTruthy()
+
+  await page.goto('/')
+  const filledRow = page.getByRole('row').filter({ hasText: order.id.slice(0, 8) })
+  await expect(filledRow).toContainText('Filled')
+  await expect(page.locator('.position-row').filter({ hasText: 'DEMO' })).toContainText(String(before + 10))
+  await captureExpectedResult(page, testInfo)
 })
 
-test('configured quantity limit rejects the order and emits audit evidence', async ({ request }) => {
+test('configured quantity limit rejects the order and emits audit evidence', async ({ request, page }, testInfo) => {
   const response = await request.post(`${api}/api/v1/orders`, {
     data: { symbol: 'DEMO', side: 'Buy', quantity: 1001, limitPrice: 100 },
   })
@@ -59,4 +75,8 @@ test('configured quantity limit rejects the order and emits audit evidence', asy
   expect((await response.json() as { code: string }).code).toBe('business_rule_violation')
   const audit = await (await request.get(`${api}/api/v1/audit?take=100`)).json() as Array<{ outcome: string; action: string }>
   expect(audit.some(event => event.action === 'order.create' && event.outcome === 'Rejected')).toBeTruthy()
+
+  await page.goto('/')
+  await expect(page.locator('.audit-row').filter({ hasText: 'order.create' }).first()).toContainText('Rejected')
+  await captureExpectedResult(page, testInfo)
 })

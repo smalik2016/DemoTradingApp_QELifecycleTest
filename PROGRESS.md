@@ -18,6 +18,7 @@ Updated: 2026-11-28
 - Added and verified a Development-only application log MCP call in the MCP smoke test.
 - Replaced the selected private GitHub repository's `main` contents with this local implementation using a lease pinned to the inspected remote commit. GitHub Actions passed for unit tests, frontend build, and Docker-backed E2E tests.
 - Enhanced CI to add individual .NET and Playwright test outcomes to each job summary and publish downloadable TRX and Playwright HTML/diagnostic artifacts.
+- Added passing-state UI screenshots to each Playwright test; summaries link to the run's downloadable screenshot and HTML report artifacts.
 - CI job summaries distinguish individual outcomes with green pass checks, red failure marks, and separate skipped/flaky indicators.
 - Added ESLint with recommended TypeScript and React Hooks rules, .NET 10 recommended analyzers as errors, and a pinned Semgrep Community Edition CI scan.
 - Fixed the initial React effect finding; ESLint, TypeScript, frontend production build, and the 19 .NET unit tests pass locally. The frontend npm audit reports no vulnerabilities.
