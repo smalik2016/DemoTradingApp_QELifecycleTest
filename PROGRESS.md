@@ -5,7 +5,7 @@ Updated: 2026-11-28
 ## Completed
 
 - Inspected the workspace and available local tools.
-- Confirmed the workspace is an empty Git repository on `master`, with no commits or remote.
+- Started from an empty local Git repository; the initial implementation is now committed and pushed to the selected remote.
 - Recorded the initial scope, architecture, business rules, agent workflow, testing approach, and approval boundaries in Markdown.
 - Implemented the React/TypeScript UI, ASP.NET Core REST API, EF Core SQL Server persistence, deterministic fill simulation, positions, trading limits, audit trail, correlation-aware JSON logging, and local Docker Compose stack.
 - Added five GitHub Copilot custom agent profiles, workspace MCP configuration, a fixed-query read-only SQL MCP server, and a Development-only log reader.
@@ -16,6 +16,7 @@ Updated: 2026-11-28
 - Added local quality test results: 19 xUnit tests and 3 Playwright UI/API tests passed; production frontend build and Compose configuration checks passed.
 - Added Terraform-backed deployment artifacts, with validation pending because Terraform CLI is not installed in the environment.
 - Added and verified a Development-only application log MCP call in the MCP smoke test.
+- Replaced the selected private GitHub repository's `main` contents with this local implementation using a lease pinned to the inspected remote commit. GitHub Actions passed for unit tests, frontend build, and Docker-backed E2E tests.
 
 ## Current phase
 
@@ -24,10 +25,10 @@ Updated: 2026-11-28
 ## Outstanding work
 
 - Run the SQL read-only login setup after approval; then exercise the SQL MCP queries against the local database.
-- Verify the Copilot custom agent/MCP configuration in the user's installed Copilot client and authenticate the GitHub MCP connection.
+- Verify the Copilot custom agent/MCP configuration in the user's installed Copilot client.
 - Validate Terraform after the CLI is available; add remote state values and Azure identity only for a later approved deployment.
 - Review business assumptions, especially demo limits, instrument set, authentication, and audit retention before extending the POC.
-- Create/select a GitHub remote repository before enabling issue filing or running Actions.
+- Configure local Git remote tracking for `main` so future pushes use the selected repository.
 
 ## Decisions
 
@@ -43,10 +44,10 @@ Updated: 2026-11-28
 
 - Node.js `v24.18.0` was available in the normal shell; an elevated Node `v22.23.1`/npm `12.0.2` installation was used for dependency operations because the normal npm shim resolves to a broken path.
 - .NET SDK `10.0.401` is installed.
-- Docker CLI `28.1.1` and Docker Compose `v2.35.1-desktop.1` are installed. Elevated daemon access was approved and the local stack is currently running.
+- Docker CLI `28.1.1` and Docker Compose `v2.35.1-desktop.1` are installed. Elevated daemon access was approved; the local stack is currently stopped.
 - Python `3.14.6` is installed.
-- No `gh` executable was found. A connected GitHub integration can work with repositories/issues, but no repository is configured and repository creation is not exposed by its tools.
-- Copilot MCP configuration is written but not verified in an active Copilot client; the GitHub connection requires host authentication and a selected remote repository.
+- No `gh` executable was found. The connected GitHub integration can access the selected repository and issues.
+- Copilot MCP configuration is written but not verified in an active Copilot client.
 - The read-only SQL login/grants setup has not run. The database MCP can list tools, but SQL queries cannot succeed until this grant is approved and applied.
 - No Azure/Terraform resources have been provisioned.
 
@@ -55,7 +56,7 @@ Updated: 2026-11-28
 - Approval was given for project dependency installation and elevated local Docker validation.
 - Obtain approval before creating/granting the dedicated SQL investigation login.
 - Obtain explicit approval before chargeable cloud provisioning or destructive infrastructure/database operations.
-- The GitHub repository/remote has not been created; the user deferred that request. Do not push code or create remote resources until asked.
+- The initial local implementation replaced `main` in `smalik2016/DemoTradingApp_QELifecycleTest` at the user's request. The prior main tree was overwritten.
 
 ## Validation results
 
@@ -64,5 +65,6 @@ Updated: 2026-11-28
 - Docker Compose local acceptance passed for service health, order lifecycle, partial/full fills and idempotency, positions, price/limit rejection, audit events, UI response, and structured logs.
 - MCP tool discovery and live structured-log reading passed for all seven read-only investigation tools.
 - Docker Compose configuration check passed with Docker user-config access.
+- GitHub Actions passed on the pushed commit, including .NET unit tests, frontend production build, and Compose-backed Playwright tests.
 - Dependency audit reported no vulnerable frontend/tool packages or audited .NET packages.
 - Terraform formatting/validation has not run because the CLI is unavailable. Azure workflow does not run unless manually dispatched with `confirm_apply=true`; nothing has been applied.
