@@ -24,7 +24,18 @@ jobs:
             src/frontend/package-lock.json
             tests/e2e/package-lock.json
       - name: Backend unit tests
-        run: dotnet test tests/Trading.Tests/Trading.Tests.csproj --configuration Release
+        run: dotnet test tests/Trading.Tests/Trading.Tests.csproj --configuration Release --logger "trx;LogFileName=unit-tests.trx" --results-directory artifacts/dotnet-tests
+      - name: Add per-test results to the job summary
+        if: always()
+        run: python tools/reporting/summarize-trx.py artifacts/dotnet-tests
+      - name: Upload .NET test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-unit-test-results
+          path: artifacts/dotnet-tests/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Frontend production build
         run: |
           npm ci --prefix src/frontend
@@ -49,11 +60,29 @@ jobs:
         run: npm exec --prefix tests/e2e -- playwright install --with-deps chromium
       - name: Start local stack
         run: docker compose up -d --build
+      - name: Prepare Playwright report output
+        run: mkdir -p artifacts
       - name: Run browser and API acceptance tests
         run: npm test --prefix tests/e2e
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/artifacts/playwright-results.json
       - name: Collect API logs on failure
         if: failure()
         run: docker compose logs --tail=100 api db
       - name: Stop local containers
         if: always()
         run: docker compose down
+      - name: Add per-test results to the job summary
+        if: always()
+        run: node tools/reporting/summarize-playwright.mjs artifacts/playwright-results.json
+      - name: Upload Playwright HTML report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+            artifacts/playwright-results.json
+          if-no-files-found: warn
+          retention-days: 14

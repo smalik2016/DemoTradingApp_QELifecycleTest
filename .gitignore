@@ -10,6 +10,9 @@ obj/
 TestResults/
 test-results/
 playwright-report/
+artifacts/
+__pycache__/
+*.py[cod]
 *.user
 *.suo
 
