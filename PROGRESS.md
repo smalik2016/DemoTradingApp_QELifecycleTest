@@ -22,7 +22,7 @@ Updated: 2026-11-28
 - Added ESLint with recommended TypeScript and React Hooks rules, .NET 10 recommended analyzers as errors, and a pinned Semgrep Community Edition CI scan.
 - Fixed the initial React effect finding; ESLint, TypeScript, frontend production build, and the 19 .NET unit tests pass locally. The frontend npm audit reports no vulnerabilities.
 - Hardened the local API and frontend development containers to run as non-root; both Docker images build successfully.
-- Reviewed the initial Semgrep findings, pinned GitHub Actions to immutable commit SHAs, and documented two narrowly scoped suppressions for fixed SQL and CI-generated TRX parsing. Clean Semgrep/CI rerun is pending.
+- Reviewed the initial Semgrep findings, pinned GitHub Actions to immutable commit SHAs, and documented two narrowly scoped suppressions for fixed SQL and CI-generated TRX parsing. The corrected Linux CI scan passed with no blocking findings.
 
 ## Current phase
 
@@ -71,7 +71,8 @@ Updated: 2026-11-28
 - MCP tool discovery and live structured-log reading passed for all seven read-only investigation tools.
 - Docker Compose configuration check passed with Docker user-config access.
 - GitHub Actions passed on the pushed commit, including .NET unit tests, frontend production build, and Compose-backed Playwright tests.
-- The local Semgrep scan resolves its rules but is slow on the Windows/OneDrive mount; full scan verification is pending the scoped CI run on the Linux runner.
+- The local Semgrep scan resolves its rules but is slow on the Windows/OneDrive mount; the pinned and scoped CI scan runs successfully on GitHub's Linux runner.
 - CI reporting validation passed: the .NET summary contains all 19 test rows, the Playwright summary script was checked against generated JSON, and the successful GitHub Actions run uploaded both report artifacts.
+- Static analysis validation passed: ESLint and TypeScript checks, .NET 10 recommended analyzers, frontend and API image builds, and the Semgrep CE scan all passed.
 - Dependency audit reported no vulnerable frontend/tool packages or audited .NET packages.
 - Terraform formatting/validation has not run because the CLI is unavailable. Azure workflow does not run unless manually dispatched with `confirm_apply=true`; nothing has been applied.
