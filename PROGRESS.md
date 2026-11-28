@@ -17,6 +17,7 @@ Updated: 2026-11-28
 - Added Terraform-backed deployment artifacts, with validation pending because Terraform CLI is not installed in the environment.
 - Added and verified a Development-only application log MCP call in the MCP smoke test.
 - Replaced the selected private GitHub repository's `main` contents with this local implementation using a lease pinned to the inspected remote commit. GitHub Actions passed for unit tests, frontend build, and Docker-backed E2E tests.
+- Enhanced CI to add individual .NET and Playwright test outcomes to each job summary and publish downloadable TRX and Playwright HTML/diagnostic artifacts.
 
 ## Current phase
 
@@ -66,5 +67,6 @@ Updated: 2026-11-28
 - MCP tool discovery and live structured-log reading passed for all seven read-only investigation tools.
 - Docker Compose configuration check passed with Docker user-config access.
 - GitHub Actions passed on the pushed commit, including .NET unit tests, frontend production build, and Compose-backed Playwright tests.
+- CI reporting validation passed: the .NET summary contains all 19 test rows, the Playwright summary script was checked against generated JSON, and the successful GitHub Actions run uploaded both report artifacts.
 - Dependency audit reported no vulnerable frontend/tool packages or audited .NET packages.
 - Terraform formatting/validation has not run because the CLI is unavailable. Azure workflow does not run unless manually dispatched with `confirm_apply=true`; nothing has been applied.
