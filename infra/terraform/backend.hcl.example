@@ -1,0 +1,7 @@
+# Copy to backend.hcl and fill with a pre-created, private Storage Account/container.
+# Do not use local state for apply: Terraform state contains SQL/GHCR secrets.
+resource_group_name  = "REPLACE_WITH_STATE_RESOURCE_GROUP"
+storage_account_name = "REPLACE_WITH_PRIVATE_STORAGE_ACCOUNT"
+container_name       = "tfstate"
+key                  = "demo-trading/terraform.tfstate"
+use_oidc             = true

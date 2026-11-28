@@ -1,0 +1,17 @@
+{
+  "name": "demo-trading-investigation-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "mcp:check": "node smoke-test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@playwright/mcp": "0.0.86",
+    "dotenv": "18.0.10",
+    "mssql": "12.8.3",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,28 @@
+# Node.js
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# .NET
+bin/
+obj/
+TestResults/
+test-results/
+playwright-report/
+*.user
+*.suo
+
+# Local secrets and generated state
+.env
+.env.local
+*.log
+infra/.terraform/
+infra/terraform.tfstate*
+infra/terraform.tfvars
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json

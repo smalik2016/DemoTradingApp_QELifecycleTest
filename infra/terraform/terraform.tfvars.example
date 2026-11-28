@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars only after reviewing subscription and cost assumptions.
+subscription_id = "REPLACE_WITH_APPROVED_SUBSCRIPTION_ID"
+location        = "uksouth"
+name_prefix     = "REPLACE_WITH_GLOBALLY_UNIQUE_PREFIX"
+api_image       = "ghcr.io/OWNER/REPOSITORY/trading-api:COMMIT_SHA"
+frontend_image  = "ghcr.io/OWNER/REPOSITORY/trading-frontend:COMMIT_SHA"
+ghcr_username   = "REPLACE_WITH_GITHUB_OWNER"
+sql_admin_user  = "trading_demo_admin"
+
+# Supply sql_admin_password and ghcr_pull_token through TF_VAR_* environment
+# variables or a protected CI secret. Do not put secrets in this file.

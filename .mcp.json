@@ -1,0 +1,39 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/investigation-mcp/node_modules/@playwright/mcp/cli.js",
+        "--headless",
+        "--isolated",
+        "--allowed-origins",
+        "http://localhost:5173;http://localhost:8080"
+      ],
+      "tools": ["*"]
+    },
+    "tradingInvestigation": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/investigation-mcp/index.mjs"],
+      "tools": ["*"]
+    },
+    "githubReadOnly": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "X-MCP-Toolsets": "repos,issues",
+        "X-MCP-Readonly": "true"
+      },
+      "tools": ["*"]
+    },
+    "githubIssueWrite": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "X-MCP-Tools": "issue_write"
+      },
+      "tools": ["issue_write"]
+    }
+  }
+}

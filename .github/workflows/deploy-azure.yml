@@ -1,0 +1,106 @@
+name: Manual Azure demo deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_apply:
+        description: "Explicitly approve Terraform apply and Azure resource creation for this run"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+concurrency:
+  group: azure-demo-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_apply }}
+    runs-on: ubuntu-latest
+    environment: azure-demo
+    env:
+      ARM_USE_OIDC: true
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_location: ${{ vars.AZURE_LOCATION }}
+      TF_VAR_name_prefix: ${{ vars.TF_NAME_PREFIX }}
+      TF_VAR_sql_admin_user: ${{ secrets.SQL_ADMIN_USER }}
+      TF_VAR_sql_admin_password: ${{ secrets.SQL_ADMIN_PASSWORD }}
+      TF_VAR_ghcr_username: ${{ github.actor }}
+      TF_VAR_ghcr_pull_token: ${{ secrets.GHCR_PULL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set immutable GHCR image names
+        shell: bash
+        run: |
+          owner_repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          echo "API_IMAGE=ghcr.io/${owner_repo}/trading-api:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=ghcr.io/${owner_repo}/trading-frontend:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          echo "TF_VAR_api_image=ghcr.io/${owner_repo}/trading-api:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          echo "TF_VAR_frontend_image=ghcr.io/${owner_repo}/trading-frontend:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/backend/Trading.Api/Dockerfile
+          push: true
+          tags: ${{ env.API_IMAGE }}
+
+      - name: Build and push production frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: src/frontend
+          file: src/frontend/Dockerfile.production
+          push: true
+          build-args: |
+            VITE_API_URL=
+          tags: ${{ env.FRONTEND_IMAGE }}
+
+      - name: Sign in to approved Azure subscription
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.1
+
+      - name: Check Terraform formatting
+        working-directory: infra/terraform
+        run: terraform fmt -check -recursive
+
+      - name: Initialize protected remote state
+        working-directory: infra/terraform
+        run: terraform init -backend-config=backend.hcl
+
+      - name: Validate Terraform
+        working-directory: infra/terraform
+        run: terraform validate
+
+      - name: Review and apply the approved deployment plan
+        working-directory: infra/terraform
+        run: |
+          terraform plan -out=deployment.tfplan
+          terraform apply deployment.tfplan
+
+      - name: Report deployed frontend URL
+        working-directory: infra/terraform
+        run: terraform output -raw frontend_url
