@@ -21,6 +21,8 @@ Updated: 2026-11-28
 - CI job summaries distinguish individual outcomes with green pass checks, red failure marks, and separate skipped/flaky indicators.
 - Added ESLint with recommended TypeScript and React Hooks rules, .NET 10 recommended analyzers as errors, and a pinned Semgrep Community Edition CI scan.
 - Fixed the initial React effect finding; ESLint, TypeScript, frontend production build, and the 19 .NET unit tests pass locally. The frontend npm audit reports no vulnerabilities.
+- Hardened the local API and frontend development containers to run as non-root; both Docker images build successfully.
+- Reviewed the initial Semgrep findings, pinned GitHub Actions to immutable commit SHAs, and documented two narrowly scoped suppressions for fixed SQL and CI-generated TRX parsing. Clean Semgrep/CI rerun is pending.
 
 ## Current phase
 

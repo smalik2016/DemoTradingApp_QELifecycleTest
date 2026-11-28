@@ -36,10 +36,10 @@ jobs:
       TF_VAR_ghcr_username: ${{ github.actor }}
       TF_VAR_ghcr_pull_token: ${{ secrets.GHCR_PULL_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Sign in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -55,7 +55,7 @@ jobs:
           echo "TF_VAR_frontend_image=ghcr.io/${owner_repo}/trading-frontend:${GITHUB_SHA}" >> "$GITHUB_ENV"
 
       - name: Build and push API image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: src/backend/Trading.Api/Dockerfile
@@ -63,7 +63,7 @@ jobs:
           tags: ${{ env.API_IMAGE }}
 
       - name: Build and push production frontend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: src/frontend
           file: src/frontend/Dockerfile.production
@@ -73,13 +73,13 @@ jobs:
           tags: ${{ env.FRONTEND_IMAGE }}
 
       - name: Sign in to approved Azure subscription
-        uses: azure/login@v2
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: 1.17.1
 
